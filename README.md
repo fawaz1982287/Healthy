@@ -8,11 +8,11 @@ Training project, Building AI Agent Systems, SDAIA Academy | مشروع تدري
 
 ## 🚀 Live Demo
 
-### [Launch Healthy | تشغيل Healthy](https://USERNAME.github.io/healthy-ai-agent/)
+### [Launch Healthy | تشغيل Healthy](https://USERNAME.github.io/healthy/)
 
 Opens in any browser. No installation, account or API key.
 
-**Run it with the Qwen model:** [open the notebook in Google Colab](https://colab.research.google.com/github/USERNAME/healthy-ai-agent/blob/main/healthy_agent.ipynb), choose a T4 GPU, then Run all. The last cell prints a temporary public link.
+**Run it with the Qwen model:** [open the notebook in Google Colab](https://colab.research.google.com/github/USERNAME/healthy/blob/main/healthy_agent.ipynb), choose a T4 GPU, then Run all. The last cell prints a temporary public link.
 
 | Version | Who chooses the tool | Link |
 |---|---|---|
