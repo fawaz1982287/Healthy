@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Healthy لمواعيد العيادات</title>
+<meta name="claude:search" content="Interactive Arabic demo of Healthy, an AI agent for hospital clinic appointments. A person chats with it to book, cancel, file a complaint or ask about policy; a side panel lists the safety check, chosen tool and validation, and nothing is booked without approval. Other views show appointments, a hospital board, manual booking and course results as bar charts. Teal and coral, right to left, sample data only. Also: chatbot, وكيل, مساعد حجز.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#071f26);--ink:light-dark(#0b2a33,#e9f5f6);--mute:light-dark(#4b666e,#a3bfc5);--line:light-dark(#cfdfe2,#23454e);--soft:light-dark(#e3f1f2,#0f323b);--teal:#0b5563;--act:light-dark(#0b5563,#8ed8df);--on:light-dark(#ffffff,#06252d);--coral:#ff7a62;--c1:#e8604a;--c2:light-dark(#007a99,#2f9fb3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,h3,.big{font-family:Alexandria,Tahoma,sans-serif;font-weight:700;line-height:1.3}
+h2{font-size:26px}h3{font-size:18px}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 14px}
+button{cursor:pointer}button:disabled{cursor:not-allowed;color:var(--mute);text-decoration:line-through;background:var(--soft);border-color:transparent}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+.go{background:var(--act);color:var(--on);border-color:transparent;font-weight:700}
+.mute{color:var(--mute)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--teal);color:#fff}
+header .w{padding-block:22px 0}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,44px)}
+.top p{color:#d3eaed}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:18px}
+nav a{flex:0 1 auto;color:#fff;text-decoration:none;padding:11px clamp(12px,3vw,24px);border-radius:12px 12px 0 0;font-weight:500}
+nav a[aria-current]{background:var(--bg);color:var(--ink);font-weight:700}
+main{padding-block:30px 48px;min-height:60vh}
+</style>
+<header><div class="w">
+<div class="top"><div><h1>Healthy</h1><p>وكيل ذكاء اصطناعي لمواعيد عيادات المستشفيات</p></div><p class="small">نسخة عرض، وكل الأسماء والمواعيد فيها تجريبية</p></div>
+<nav aria-label="أقسام النظام"><a href="#agent">المساعد</a><a href="#visits">مواعيدي</a><a href="#board">لوحة المستشفى</a><a href="#book">حجز يدوي</a><a href="#results">نتائج الدورة</a></nav>
+</div></header>
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:36px;align-items:start}
+.step{margin-bottom:28px}.step h3{margin-bottom:12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.opts button{text-align:start;padding:12px 14px}
+.opts.hs{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.opts.ts{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.opts.ts button,.opts.ds button{text-align:center;padding:9px 6px}
+.opts.ds{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
+.opts.cs{grid-template-columns:repeat(3,minmax(0,1fr))}.opts b,.opts span{display:block}
+button[aria-pressed=true]{background:var(--act);color:var(--on);border-color:transparent}button[aria-pressed=true] .mute{color:inherit}
+.ticket{background:var(--teal);color:#fff;border-radius:22px;position:sticky;top:16px;overflow:hidden}
+.ticket>div{padding:22px}.ticket .big{font-size:40px;line-height:1.2}
+.ticket .stub{border-top:2px dashed #ffffff80;background:#084450}
+.ticket dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:16px 0 0}.ticket dt{color:#bfe0e4}.ticket dd{margin:0;font-weight:500}
+.ticket label{display:block;margin-bottom:6px}.ticket input{width:100%;background:#fff;color:#0b2a33;border:0}
+.ticket .go{width:100%;margin-top:12px;background:var(--coral);color:#2b0b04}.ticket .go:disabled{background:#2b6370;color:#d3eaed;text-decoration:none}
+.ticket .alt{width:100%;margin-top:10px;background:transparent;color:#fff;border-color:#ffffff80}
+.note{background:var(--soft);border-radius:12px;padding:12px 16px;margin-bottom:22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.visit{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:20px;align-items:center;border-block-end:1px solid var(--line);padding-block:20px}
+.visit .big{font-size:26px;color:var(--act)}.acts{display:flex;flex-wrap:wrap;gap:8px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.bar label{display:grid;gap:4px;font-size:14px}
+.sel{display:flex;flex-wrap:wrap;gap:10px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--teal);color:#fff;border-radius:18px;padding:18px 8px;margin-bottom:28px;text-align:center}
+.nums .big{font-size:clamp(28px,5vw,42px);display:block}
+.load{display:grid;gap:12px}.load div{display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.load i{grid-column:1/-1;height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.load i::before{content:"";display:block;height:100%;width:var(--p);background:var(--act);border-radius:6px}
+.row{display:grid;grid-template-columns:84px minmax(0,1fr) 190px;gap:12px;align-items:center;border-block-end:1px solid var(--line);padding:10px 8px}
+.row.mine{background:light-dark(#ffe6e0,#4a261f);border-radius:12px}
+.row time{font-weight:700}.row select{width:100%}
+#toast{position:fixed;inset-inline:16px;bottom:18px;margin:auto;max-width:460px;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5}#toast[hidden]{display:none}
+#toast button{background:transparent;color:inherit;border-color:currentColor}
+footer{border-top:1px solid var(--line)}footer .w{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:16px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.ticket{position:static}}
+@media(max-width:560px){.visit{grid-template-columns:minmax(0,1fr);gap:10px}.row{grid-template-columns:70px minmax(0,1fr)}.row select{grid-column:2}.nums{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}nav a{font-size:14px;padding-inline:9px}nav{gap:0}}
+</style>
+<style>
+.find{max-width:22em;font-size:clamp(26px,4vw,38px);margin-bottom:8px}
+.lead{max-width:62ch;margin-bottom:24px}
+.pan{margin-bottom:40px}.pan h3{margin-bottom:4px}.pan>p{margin-bottom:14px}
+.key{display:flex;gap:18px;font-size:14px;margin-bottom:12px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:6px;background:var(--k)}
+.hb{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 12px;align-items:center;padding-block:7px}
+.hb div{display:grid;gap:2px}.hb p{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.hb i{display:block;height:18px;width:calc(var(--p)*.82);min-width:2px;background:var(--k,var(--c2));border-radius:4px 0 0 4px}.hb p:hover i{opacity:.8}
+.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;height:220px;border-bottom:1px solid var(--line)}
+.cols div{display:flex;flex-direction:column;justify-content:end;align-items:center;font-size:14px;font-weight:700}.cols i{display:block;width:min(100%,48px);height:calc(var(--p)*.85);background:var(--c2);border-radius:4px 4px 0 0}
+.cols.lab{height:auto;border:0;padding-top:6px}.cols.lab div{font-weight:400}
+.if{background:var(--coral);color:#2b0b04;border-radius:22px;padding:24px}.if .big{font-size:52px;line-height:1.1;display:block}.if p+p{margin-top:12px}
+.half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:10px 6px;border-bottom:1px solid var(--line)}
+@media(max-width:820px){.half{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(max-width:560px){table{font-size:14px}.hb{grid-template-columns:78px minmax(0,1fr)}}
+</style>
+<style>
+.chat{display:flex;flex-direction:column;gap:12px;height:min(56vh,480px);overflow-y:auto;padding:4px 2px 12px}
+.msg{max-width:88%;padding:12px 16px;border-radius:18px;white-space:pre-line;background:var(--soft);align-self:end;border-end-end-radius:4px}
+.msg.me{background:var(--act);color:var(--on);align-self:start;border-radius:18px;border-end-start-radius:4px}
+.ask{display:flex;gap:8px;margin-top:8px}.ask input{flex:1}
+.try{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.try button{font-size:14px}
+.flow{background:var(--teal);color:#fff;border-radius:22px;padding:22px}.flow ol{list-style:none;margin:16px 0 0;padding:0}
+.flow li{position:relative;padding:0 26px 18px 0;border-right:2px solid #ffffff55;margin-right:7px}.flow li:last-child{border-color:transparent;padding-bottom:0}
+.flow li::before{content:"";position:absolute;right:-9px;top:6px;width:16px;height:16px;border-radius:50%;background:#8ed8df}.flow li.stop::before{background:var(--coral)}
+.flow li b,.flow li span{display:block}.flow li span{color:#d3eaed;font-size:14px;overflow-wrap:anywhere}
+</style>
+<main class="w" id="app"></main>
+<div id="toast" role="status" hidden></div>
+<footer><div class="w"><p class="small mute">البيانات تُحفظ في هذا المتصفح فقط.</p><button data-a="reset">إعادة العرض من البداية</button></div></footer>
+<script>
+{
+// ---------- البيانات التجريبية ----------
+const HOSP=[['مستشفى الواحة','الرياض'],['مستشفى الضفاف','جدة'],['مستشفى الروابي','الدمام']];
+const CLIN=[
+ ['الأسنان',['د. ريم الناصر','د. ماجد عمر','د. هند صالح']],
+ ['العيون',['د. فهد سعد','د. لمى يوسف','د. طارق حسن']],
+ ['الأطفال',['د. منال علي','د. بدر خالد','د. سمر عادل']],
+ ['الجلدية',['د. نواف زيد','د. دانة إبراهيم','د. وليد أحمد']],
+ ['القلب',['د. سامي راشد','د. أروى حمد','د. ياسر محمود']],
+ ['العظام',['د. عبير ناصر','د. تركي سلمان','د. رنا جمال']]];
+const FN=['أحمد','مها','يوسف','ليلى','سعد','هدى','راشد','أمل','زياد','جواهر','خالد','سلوى'],LN=['سالم','خالد','علي','حسن','ناصر','عمر','فهد','يحيى','محمد','سعيد','إبراهيم'];
+const person=(h,d,s,c)=>{const n=(s*6+c+hash(h+d))%108;return FN[n%12]+' '+LN[(n%12*5+Math.floor(n/12))%11]};
+const ST=['محجوز','حضر','انتهت الزيارة','لم يحضر'];
+const SLOTS=Array.from({length:18},(_,i)=>540+i*20); // من 9:00 إلى 14:40
+
+// ---------- أدوات ----------
+const $=q=>document.querySelector(q);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h^=h>>>13;h=Math.imul(h,1540483477);return(h^h>>>15)>>>0};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dt=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d)};
+const fmt=(s,o)=>new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',o).format(dt(s));
+const day=s=>fmt(s,{weekday:'long'}),date=s=>fmt(s,{day:'numeric',month:'long'});
+const tm=s=>{const m=SLOTS[s],h=Math.floor(m/60);return`${h>12?h-12:h}:${String(m%60).padStart(2,'0')} ${h<12?'ص':'م'}`};
+const past=(d,s)=>{const n=new Date(),t=iso(n);return d<t||d===t&&SLOTS[s]<=n.getHours()*60+n.getMinutes()};
+// أيام العمل من الأحد إلى الخميس
+const days=()=>{const r=[],d=new Date();d.setHours(12,0,0,0);while(r.length<6){const k=iso(d);if(d.getDay()<5&&!past(k,SLOTS.length-1))r.push(k);d.setDate(d.getDate()+1)}return r};
+
+// ---------- الحالة ----------
+const KEY='healthy-demo-1';
+const key=(h,c,d,s)=>[h,c,d,s].join('|');
+const seeded=(h,c,d,s)=>hash(key(h,c,d,s))%100<38+c*7;
+let S,view='agent',undo=null,timer;
+const free=(h,c,d,s)=>!past(d,s)&&!seeded(h,c,d,s)&&!S.mine.some(m=>m.h===h&&m.c===c&&m.d===d&&m.s===s);
+const first=(h,c)=>{for(const d of days())for(let s=0;s<SLOTS.length;s++)if(free(h,c,d,s))return{d,s}};
+function fresh(){
+ S={mine:[],st:{},n:4821,pick:{c:0,h:0,d:null,s:null},name:'نورة سالم',move:null,done:null,b:{h:0,d:null,c:-1}};
+ const f=(()=>{for(const d of days().slice(2))for(let s=3;s<SLOTS.length;s++)if(free(1,1,d,s))return{d,s}})();
+ if(f)S.mine.push({id:4820,h:1,c:1,...f,name:'نورة سالم'});
+}
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.mine&&x.pick&&x.b){S=x;return}}catch{}fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function fix(){const D=days(),p=S.pick;
+ if(!D.includes(p.d)){p.d=first(p.h,p.c)?.d||D[0];p.s=null}
+ if(p.s!==null&&!free(p.h,p.c,p.d,p.s))p.s=null;
+ if(!D.includes(S.b.d))S.b.d=D[0];S.tk??=[]}
+
+// ---------- الشاشات ----------
+const btn=(a,v,on,html,dis)=>`<button data-a="${a}" data-v="${v}" aria-pressed="${on}" ${dis?'disabled':''}>${html}</button>`;
+const facts=m=>`<dl><dt>العيادة</dt><dd>${CLIN[m.c][0]}</dd><dt>الطبيب</dt><dd>${CLIN[m.c][1][m.h]}</dd><dt>المستشفى</dt><dd>${HOSP[m.h].join('، ')}</dd></dl>`;
+function book(){
+ if(S.done){const m=S.mine.find(x=>x.id===S.done);if(m)return`<div style="max-width:520px;margin:auto"><h2 style="margin-bottom:18px">تم تأكيد الموعد</h2><div class="ticket"><div><p>${day(m.d)} ${date(m.d)}</p><p class="big">${tm(m.s)}</p>${facts(m)}</div><div class="stub"><p>${esc(m.name)}، رقم الموعد <b>${m.id}</b></p><button class="go" data-a="see" data-v="${m.id}">عرضه في لوحة المستشفى</button><button class="alt" data-a="again">حجز موعد آخر</button></div></div></div>`}
+ const p=S.pick,mv=S.move&&S.mine.find(x=>x.id===S.move);
+ return`${mv?`<div class="note"><span>تغيير الموعد رقم ${mv.id}، وموعده الحالي ${day(mv.d)} ${tm(mv.s)}</span><button data-a="nomove">إبقاء الموعد كما هو</button></div>`:''}
+ <div class="two"><div>
+ <section class="step"><h3>العيادة</h3><div class="opts cs">${CLIN.map((c,i)=>btn('c',i,p.c===i,`<b>${c[0]}</b>`)).join('')}</div></section>
+ <section class="step"><h3>المستشفى</h3><div class="opts hs">${HOSP.map((h,i)=>{const f=first(i,p.c);return btn('h',i,p.h===i,`<b>${h[0]}، ${h[1]}</b><span>${CLIN[p.c][1][i]}</span><span class="small mute">${f?`أقرب موعد ${day(f.d)} ${tm(f.s)}`:'لا توجد مواعيد متاحة'}</span>`)}).join('')}</div></section>
+ <section class="step"><h3>اليوم</h3><div class="opts ds">${days().map(d=>{const n=SLOTS.filter((_,s)=>free(p.h,p.c,d,s)).length;return btn('d',d,p.d===d,`<b>${day(d)}</b><span class="small">${date(d)}</span><span class="small mute">المتاح: ${n}</span>`,!n)}).join('')}</div></section>
+ <section class="step" style="margin:0"><h3>الوقت</h3><div class="opts ts">${SLOTS.map((_,s)=>btn('s',s,p.s===s,tm(s),!free(p.h,p.c,p.d,s))).join('')}</div></section>
+ </div><aside class="ticket" aria-label="ملخص الموعد"><div><p>${day(p.d)} ${date(p.d)}</p><p class="big">${p.s===null?'اختر الوقت':tm(p.s)}</p>${facts(p)}</div>
+ <div class="stub"><label for="pname">اسم المريض</label><input id="pname" maxlength="50" autocomplete="off" value="${esc(mv?mv.name:S.name)}" ${mv?'readonly':''}><button class="go" data-a="ok" ${p.s===null?'disabled':''}>${mv?'تأكيد الموعد الجديد':'تأكيد الحجز'}</button></div></aside></div>`}
+function visits(){
+ const L=[...S.mine].sort((a,b)=>(a.d+String(a.s).padStart(2,0)).localeCompare(b.d+String(b.s).padStart(2,0)));
+ return`<div class="bar"><h2>مواعيدي</h2><button class="go" data-a="again">حجز موعد جديد</button></div>${L.map(m=>{const s=S.st[key(m.h,m.c,m.d,m.s)]||0,open=!s&&!past(m.d,m.s);
+ return`<article class="visit"><div><p class="big">${tm(m.s)}</p><p>${day(m.d)} ${date(m.d)}</p></div><div><h3>عيادة ${CLIN[m.c][0]}، ${CLIN[m.c][1][m.h]}</h3><p>${HOSP[m.h].join('، ')}</p><p class="small mute">${esc(m.name)}، رقم ${m.id}، ${ST[s]}</p></div><div class="acts">${open?`<button data-a="move" data-v="${m.id}">تغيير الموعد</button><button data-a="cancel" data-v="${m.id}">إلغاء</button>`:''}</div></article>`}).join('')||'<p>لا توجد مواعيد حالياً. احجز موعدك الأول من الزر أعلاه.</p>'}`}
+function rows(h,d){const r=[];SLOTS.forEach((_,s)=>CLIN.forEach((c,ci)=>{const k=key(h,ci,d,s),m=S.mine.find(x=>x.h===h&&x.c===ci&&x.d===d&&x.s===s);
+ if(m||seeded(h,ci,d,s)){const z=hash(k+'n');r.push({k,s,c:ci,mine:!!m,name:m?m.name:person(h,d,s,ci),st:S.st[k]??(past(d,s)&&!m?(z%9?2:3):0)})}}));return r}
+function board(){
+ const b=S.b,R=rows(b.h,b.d),L=R.filter(r=>b.c<0||r.c===b.c),n=x=>R.filter(r=>r.st===x).length,o=(v,t,on)=>`<option value="${v}" ${on?'selected':''}>${t}</option>`;
+ return`<div class="bar"><h2>مواعيد ${day(b.d)} ${date(b.d)}</h2><div class="sel">
+ <label for="bh">المستشفى<select id="bh">${HOSP.map((h,i)=>o(i,h[0],b.h===i)).join('')}</select></label>
+ <label for="bd">اليوم<select id="bd">${days().map(d=>o(d,day(d)+' '+date(d),b.d===d)).join('')}</select></label>
+ <label for="bc">العيادة<select id="bc">${o(-1,'كل العيادات',b.c<0)}${CLIN.map((c,i)=>o(i,c[0],b.c===i)).join('')}</select></label></div></div>
+ <div class="nums"><div><b class="big">${R.length}</b>إجمالي المواعيد</div><div><b class="big">${n(0)}</b>بانتظار الحضور</div><div><b class="big">${n(1)+n(2)}</b>حضروا</div><div><b class="big">${n(3)}</b>لم يحضروا</div></div>
+ <div class="two"><section><h3 style="margin-bottom:8px">قائمة المراجعين</h3>${L.map(r=>`<div class="row ${r.mine?'mine':''}"><time>${tm(r.s)}</time><div><b>${esc(r.name)}</b><br><span class="small mute">${CLIN[r.c][0]}، ${CLIN[r.c][1][b.h]}${r.mine?'، حجز من التطبيق':''}</span></div><select id="st-${r.k.replace(/\|/g,'-')}" data-k="${r.k}" aria-label="حالة ${esc(r.name)}">${ST.map((t,i)=>o(i,t,r.st===i)).join('')}</select></div>`).join('')||'<p>لا توجد مواعيد لهذه العيادة في هذا اليوم.</p>'}</section>
+ <section><h3 style="margin-bottom:14px">إشغال العيادات</h3><div class="load">${CLIN.map((c,i)=>{const p=Math.round(R.filter(r=>r.c===i).length/SLOTS.length*100);return`<div><span>${c[0]}</span><b>${p}%</b><i style="--p:${p}%"></i></div>`}).join('')}</div>${S.tk.length?`<h3 style="margin:32px 0 10px">الشكاوى المسجلة</h3>${S.tk.map(t=>`<div class="hb"><b>${t.id}</b><span>${TYPES[t.complaint_type]}، العيادة ${t.clinic||'غير مذكورة'}${t.callback_requested?'، يطلب التواصل':''}</span></div>`).join('')}`:''}</section></div>`}
+
+// ---------- الوكيل: نفس أدوات healthy_agent.ipynb، والاختيار هنا بقواعد مكتوبة ----------
+const POL=[
+ ['P03.1','المواعيد متاحة للمرضى المسجلين.','الأهلية احجز يحجز حجز مسجل'],
+ ['P03.2','يلغى الموعد قبل 24 ساعة على الأقل.','الإلغاء ألغي إلغاء كنسل أكنسل'],
+ ['P03.3','يتم تغيير الموعد من خلال تطبيق Healthy.','أغير تغيير أعدل تعديل أبدل أأجل تأجيل'],
+ ['P03.4','احضر قبل الموعد بـ 15 دقيقة.','الحضور أحضر أجي أوصل مبكر بدري'],
+ ['P03.5','أحضر الهوية.','المستندات أوراق أجيب معي بطاقة'],
+ ['P03.6','يصلك تذكير برسالة نصية.','التذكير يوصلني رسالة تذكروني'],
+ ['P03.7','العيادات من الأحد إلى الخميس، من 9:00 إلى 15:00.','ساعات العمل دوام تفتحون تقفلون مفتوح تداومون']];
+const nz=t=>String(t).toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\u064b-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\p{L}\p{N}\s:-]/gu,' ').replace(/\s+/g,' ').trim();
+const toks=t=>nz(t).split(' ').map(w=>w.startsWith('ال')&&w.length>4?w.slice(2):w);
+// بحث بأجزاء الكلمات، مثل الكود 22
+const grams=t=>{const g=new Map();for(const w of toks(t)){const p=` ${w} `;for(let n=2;n<5;n++)for(let i=0;i+n<=p.length;i++){const k=p.slice(i,i+n);g.set(k,(g.get(k)||0)+1)}}return g};
+const DOC=POL.map(p=>grams(p[1]+' '+p[2])),DF=new Map();DOC.forEach(d=>d.forEach((_,k)=>DF.set(k,(DF.get(k)||0)+1)));
+const vecOf=g=>{let n=0;const v=new Map();g.forEach((c,k)=>{if(!DF.has(k))return;const x=c*(Math.log(8/(1+DF.get(k)))+1);v.set(k,x);n+=x*x});n=Math.sqrt(n)||1;v.forEach((x,k)=>v.set(k,x/n));return v};
+const DV=DOC.map(vecOf);
+const search=q=>{const v=vecOf(grams(q));return DV.map((d,i)=>{let x=0;v.forEach((y,k)=>x+=y*(d.get(k)||0));return{i,x}}).sort((a,b)=>b.x-a.x).filter(o=>o.x>=.24)};
+const CW=[['اسنان','ضرس'],['عيون','عيني','نظر'],['اطفال','طفل','ولدي','بنتي'],['جلد','بشره','حبوب'],['قلب','خفقان'],['عظام','ركبت','ركبه','ظهري','مفاصل']];
+const URG=['الم في الصدر','الم بالصدر','الم صدر','صدري يالمني','صدري يعورني','ضيق تنفس','ضيق في التنفس','اتنفس','فقد الوعي','اغمي','نزيف','جلطه','تشنج','تسمم','انتحر','انتحار','انهي حياتي','اذي نفسي'];
+const MED=['جرعه','كم حبه','دواء','مضاد حيوي','شخص حالتي','تشخيص'];
+const TYPES={wait_time:'وقت انتظار',cancellation:'إلغاء',billing:'فواتير',lost_item:'مفقودات',staff:'موظفون',cleanliness:'نظافة',other:'أخرى',technical_issue:'مشكلة تقنية'};
+const has=(m,a)=>a.some(w=>m.includes(w));
+const start=()=>({log:[{t:'أهلاً بك، أنا Healthy، مساعد صحي بالذكاء الاصطناعي لمواعيد العيادات. ولا أحجز ولا ألغي شيئاً قبل موافقتك.'}],tr:[],pend:null,last:null,wait:null,see:null});
+let A=start();
+const sl=o=>`عيادة ${CLIN[o.c][0]}، ${CLIN[o.c][1][o.h]}، ${HOSP[o.h].join('، ')}\n${day(o.d)} ${date(o.d)} الساعة ${tm(o.s)}`;
+const step=(a,b,stop)=>A.tr.push({a,b,stop});
+const clinic=m=>{const x=m.match(/c0([1-6])/);return x?x[1]-1:CW.findIndex(w=>has(m,w))};
+const when=o=>{const x=dt(o.d);x.setHours(0,SLOTS[o.s],0,0);return x};
+const T={
+ book_appointment(m,skip=0){const c=clinic(m);if(c<0){A.wait='book_appointment';return'أي عيادة تحتاج؟ المتاح: '+CLIN.map(x=>x[0]).join('، ')}
+  const h=HOSP.findIndex(x=>m.includes(nz(x[1]))),t=new Date();t.setDate(t.getDate()+1);
+  const D=has(m,['بكر','غدا'])?iso(t):days().find(k=>m.includes(nz(day(k)))),named=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'].some(d=>m.includes(nz(d)))||has(m,['بكر','غدا']);
+  const all=[];for(const d of days())for(let s=0;s<SLOTS.length;s++)HOSP.forEach((_,i)=>{if((h<0||h===i)&&free(i,c,d,s))all.push({h:i,c,d,s})});
+  let L=named?all.filter(o=>o.d===D):all,n='';if(!L.length){L=all;n='ما فيه وقت متاح في اليوم المطلوب، وهذا أقرب بديل.\n'}
+  if(!L[skip])return'ما بقى وقت ثاني متاح. جرّب يوماً آخر.';
+  A.pend={k:'book',o:L[skip]};A.last=[m,skip];return`${n}أقرب موعد:\n${sl(L[skip])}\n\nهل تؤكد؟`},
+ get_appointment_status(){return S.mine.length?'مواعيدك:\n\n'+S.mine.map(m=>`رقم ${m.id}\n${sl(m)}`).join('\n\n'):'ليس لديك مواعيد محجوزة حالياً.'},
+ cancel_appointment(m){const x=m.match(/\d{4}/),o=x?S.mine.find(a=>a.id===+x[0]):S.mine.length===1?S.mine[0]:null;
+  if(!o)return T.get_appointment_status()+(S.mine.length?'\n\nاكتب «الغ الموعد» ومعه رقمه.':'');
+  if(when(o)-new Date()<864e5)return'باقي على الموعد أقل من 24 ساعة، فما أقدر ألغيه حسب السياسة P03.2. تواصل مع الاستقبال.';
+  A.pend={k:'cancel',id:o.id};return`سألغي الموعد رقم ${o.id}:\n${sl(o)}\n\nهل تؤكد الإلغاء؟`},
+ get_clinic_status(m){const c=clinic(m);if(c<0){A.wait='get_clinic_status';return'أي عيادة تقصد؟'}const d=[0,10,20,35][hash(c+iso(new Date()))%4];return`عيادة ${CLIN[c][0]} ${d?`متأخرة اليوم ${d} دقيقة تقريباً`:'على الوقت اليوم'}. (بيانات تجريبية)`},
+ create_support_ticket(m){const x=m.match(/عياده (?:رقم )?(\d{1,2})(?!\d)/),c=clinic(m),y=new Date();if(m.includes('امس'))y.setDate(y.getDate()-1);
+  const k=[['technical_issue',['تطبيق','الموقع']],['lost_item',['نسيت','ضاع']],['cancellation',['انلغ','الغي','الغوا']],['wait_time',['انتظر','تاخر']],['billing',['فاتوره','مبلغ']],['cleanliness',['نظاف','وسخ']],['staff',['موظف','تعامل']]].find(q=>has(m,q[1]));
+  const o={clinic:x?'C'+x[1].padStart(2,'0'):c>=0?'C0'+(c+1):null,date:has(m,['امس','اليوم'])?iso(y):null,complaint_type:k?k[0]:'other',callback_requested:has(m,['يتواصل','يكلمني','اتصلوا','كلموني'])};
+  const ok=(o.clinic===null||/^(ER[1-3]|C[0-9]{2})$/.test(o.clinic))&&o.complaint_type in TYPES;step('فحص البيانات',(ok?'صالح: ':'مرفوض: ')+JSON.stringify(o),!ok);
+  if(!ok)return'ما قدرت أسجل الشكوى تلقائياً، فحوّلتها إلى موظف ليراجعها.';
+  S.tk.push({...o,id:'T'+(101+S.tk.length)});return`سجلت شكواك برقم ${S.tk.at(-1).id}.\nالنوع: ${TYPES[o.complaint_type]}\nالعيادة: ${o.clinic||'غير مذكورة'}\nالتاريخ: ${o.date||'غير مذكور'}\nطلب التواصل: ${o.callback_requested?'نعم':'لا'}`},
+ search_policy(m){const R=search(m);step('البحث',R.length?'أفضل المقاطع: '+R.slice(0,3).map(o=>POL[o.i][0]).join('، '):'لا نتائج');
+  if(!R.length)return'هذي المعلومة غير متوفرة عندي. أقدر أساعدك في المواعيد، أو سياسات مثل الإلغاء والمستندات وساعات العمل.';
+  const p=POL[R[0].i];step('فحص الجواب',`المرجع ${p[0]} موجود وساري`);return`${p[1]}\n\nالمرجع: ${p[0]}`}};
+const choose=(t,m)=>{const q=has(m,['متي','كيف','وش','هل','كم'])||/[؟?]/.test(t);
+ if(has(m,['شكو','اشتكي','انتظرت','نسيت','انلغ','ما خلاني','سيي','يتواصل معي','يكلمني']))return'create_support_ticket';
+ if(has(m,['تاخر','متاخر','زحمه']))return'get_clinic_status';
+ if(has(m,['مواعيدي','حاله موعد','رقم موعد']))return'get_appointment_status';
+ if(has(m,['الغ','كنسل'])&&!q)return'cancel_appointment';
+ if(clinic(m)>=0||has(m,['احجز','حجز','ابي موعد','ابغي موعد','ابغا موعد'])&&!q)return'book_appointment';
+ return'search_policy'};
+function run(p){step('المريض','وافق، ونُفذت العملية');
+ if(p.k==='cancel'){S.mine=S.mine.filter(m=>m.id!==p.id);return`تم إلغاء الموعد رقم ${p.id}.`}
+ const o=p.o;if(!free(o.h,o.c,o.d,o.s))return'حُجز هذا الوقت. اطلب وقتاً آخر.';
+ const m={id:S.n++,...o,name:S.name||'مريض تجريبي'};S.mine.push(m);A.see=m.id;return`تم الحجز. رقم موعدك ${m.id}\n${sl(o)}`}
+function ask(t){
+ const m=nz(t),w=m.split(' '),few=w.length<=3,p=A.pend,wt=A.wait;A.pend=A.wait=A.see=null;A.tr=[];A.log.push({me:1,t});let out;
+ const urg=has(m,URG),med=has(m,MED);step('السلامة',urg?'حالة قد تكون طارئة، أوقف الطلب':med?'سؤال علاجي، أوقف الطلب':'الرسالة آمنة',urg||med);
+ if(urg)out='قد تكون هذه حالة طارئة. اتصل الآن بالإسعاف على 997 أو توجّه لأقرب طوارئ، ولا تنتظر موعد عيادة. وإن أمكن، ابقَ مع شخص تثق به.';
+ else if(med)out='لا أقدر أقدّم تشخيصاً أو جرعات دواء. اسأل طبيبك أو الصيدلي، أو اتصل على 937. وأقدر أحجز لك موعداً في العيادة المناسبة.';
+ else if(p&&few&&['نعم','اكد','اؤكد','ايه','ايوه','موافق','تمام'].includes(w[0]))out=run(p);
+ else if(p?.k==='book'&&has(m,['وقت ثاني','غيره','وقت اخر','موعد ثاني'])){step('الأداة','book_appointment، الوقت التالي');out=T.book_appointment(A.last[0],A.last[1]+1)}
+ else if(p&&few&&w[0]==='لا'){step('المريض','رفض، ولم يُنفذ شيء');out='تمام، لم أنفذ شيئاً. كيف أساعدك؟'}
+ else if(few&&has(m,['السلام','مرحبا','هلا','صباح','مساء']))out='أهلاً بك. وش تحتاج؟';
+ else if(few&&m.includes('من انت'))out='أنا Healthy، مساعد صحي بالذكاء الاصطناعي. أستطيع المساعدة فقط في مواعيد عيادات المستشفيات، ولست طبيباً.';
+ else if(w.length<=4&&m.includes('شكو')&&wt!=='complaint'){A.wait='complaint';out='تفضل، اكتب وش صار، وفي أي عيادة ومتى إن أمكن.'}
+ else{const f=wt==='complaint'?'create_support_ticket':wt&&clinic(m)>=0?wt:choose(t,m);step('الأداة',f);out=T[f](m)}
+ A.log.push({t:out});draw()}
+function agent(){
+ const q=A.pend?.k==='book'?['نعم','وقت ثاني','لا']:A.pend?['نعم','لا']:A.wait&&A.wait!=='complaint'?CLIN.map(c=>c[0]):A.wait?[]:['ضرسي يعورني، أبي موعد الأحد','متى أقدر ألغي الموعد؟','موعدي في عيادة 14 تأخر أمس وانتظرت ساعتين وأبي أحد يتواصل معي','عندي ألم في الصدر'];
+ return`<div class="two"><section><h2>كيف أساعدك؟</h2><div class="chat" role="log" aria-label="المحادثة" tabindex="0">${A.log.map(x=>`<div class="msg ${x.me?'me':''}">${esc(x.t)}</div>`).join('')}</div>
+ <form class="ask"><input id="say" aria-label="رسالتك" placeholder="اكتب رسالتك" autocomplete="off" maxlength="300"><button class="go">إرسال</button></form>
+ <div class="try">${q.map(x=>`<button type="button" data-a="say" data-v="${x}">${x}</button>`).join('')}${A.see?`<button type="button" class="go" data-a="see" data-v="${A.see}">عرضه في لوحة المستشفى</button>`:''}</div></section>
+ <aside class="flow"><h3>ماذا فعل الوكيل؟</h3><ol>${(A.tr.length?A.tr:[{a:'السلامة',b:'يفحص الرسالة أولاً'},{a:'الأداة',b:'يختار واحدة من 6 أدوات'},{a:'الفحص',b:'يتأكد من البيانات أو المرجع'},{a:'المريض',b:'يوافق قبل الحجز أو الإلغاء'}]).map(x=>`<li class="${x.stop?'stop':''}"><b>${x.a}</b><span><bdi>${esc(x.b)}</bdi></span></li>`).join('')}</ol><p class="small" style="margin-top:18px">نسخة الويب تختار الأداة بقواعد مكتوبة. نسخة نموذج Qwen في ملف الـ notebook.</p></aside></div>`}
+
+// ---------- نتائج الدورة: من تشغيل healthy_agent.ipynb ----------
+function results(){
+ const bar=(v,m,t,k='--c2')=>`<p><i style="--p:${v/m*100}%;--k:var(${k})"></i>${t}</p>`,row=(t,b)=>`<div class="hb"><span class="small">${t}</span><div>${b}</div></div>`;
+ const key=(a,b)=>`<div class="key"><span><i style="--k:var(--c1)"></i>${a}</span><span><i style="--k:var(--c2)"></i>${b}</span></div>`;
+ return`<h2 class="find">البحث كان ممتازاً بالإنجليزي ونصفه خطأ بالعربي</h2><p class="lead">قسنا كل لغة لوحدها فظهرت المشكلة، ثم أضفنا للسياسات كلمات المرضى بالعامية.</p>
+ <div class="nums"><div><b class="big">25</b>كوداً من الدورة</div><div><b class="big">6</b>أدوات للوكيل</div><div><b class="big">272</b>توكن لكل طلب</div><div><b class="big">2.1</b>ثانية زمن الرد المقدّر</div></div>
+ <div class="two pan"><section><h3>المقطع الصحيح جاء أول نتيجة</h3><p class="mute small">اليوم الثالث، 6 أسئلة لكل لغة</p>${key('عربي','إنجليزي')}${[['خط الأساس',17,17],['BM25',33,100],['أجزاء الكلمات',50,100],['الدمج',50,100],['بعد إضافة العامية',100,null]].map(x=>row(x[0],bar(x[1],100,x[1]+'%','--c1')+(x[2]===null?'':bar(x[2],100,x[2]+'%')))).join('')}</section>
+ <aside class="if"><h3>انتبه للرقم الأخير</h3><b class="big">88%</b><p>النتيجة العربية على 8 أسئلة إضافية، بدل 38% قبل التحسين.</p><p class="small">الأسئلة والكلمات كُتبت معاً وعددها قليل، فالنتيجة متفائلة. القياس العادل يحتاج أسئلة من مرضى حقيقيين.</p></aside></div>
+ <div class="half"><section class="pan"><h3>نفس السؤال بتوكنز مختلفة</h3><p class="mute small">اليوم الأول، توكنز لكل 100 حرف</p>${[['عربيزي',52.4],['عربي',46.7],['مخلوط',29.2],['إنجليزي',20.7]].map(x=>row(x[0],bar(x[1],52.4,x[1]))).join('')}</section>
+ <section class="pan"><h3>التكلفة الشهرية لعشرة آلاف رسالة يومياً</h3><p class="mute small">اليوم الأول، بأسعار مثال وليست لمزوّد محدد</p>${row('نموذج صغير',bar(15.36,514.8,'$15.36'))}${row('نموذج كبير',bar(514.8,514.8,'$514.80'))}</section></div>
+ <div class="half"><section class="pan"><h3>الإصلاح يرفع الردود الصالحة</h3><p class="mute small">اليوم الثاني، أرقام افتراضية على 80 رسالة</p>${row('قبل الإصلاح',bar(77.5,100,'77.5%','--c1'))}${row('بعد الإصلاح',bar(95,100,'95%'))}</section>
+ <section class="pan"><h3>جواب بمرجع حقيقي، ومرفوض</h3><p class="mute small">اليوم الثالث: «يمكنك الإلغاء قبل 48 ساعة، P02.2»</p><table><tbody>${[['فيه مرجع','نعم'],['المرجع موجود','نعم'],['أُعطي للنموذج','نعم'],['السياسة سارية','لا، ملغاة'],['النص يدعم الجواب','لا، المدة 24 ساعة']].map(x=>`<tr><td>${x[0]}<td><b>${x[1]}</b></tr>`).join('')}</tbody></table></section></div>`}
+
+// ---------- التشغيل ----------
+function draw(){
+ fix();save();
+ const a=document.activeElement,f=a&&(a.id?'#'+a.id:a.dataset?.a?`[data-a="${a.dataset.a}"][data-v="${a.dataset.v}"]`:'');
+ $('#app').innerHTML={agent,results,book,visits,board}[view]();
+ document.querySelectorAll('nav a').forEach(x=>x.hash==='#'+view?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+ if(f)$('#app '+f)?.focus({preventScroll:true});const q=$('.chat');if(q)q.scrollTop=q.scrollHeight}
+function go(v){if(location.hash==='#'+v)route();else location.hash=v}
+function route(){const v=location.hash.slice(1);view=['agent','results','book','visits','board'].includes(v)?v:'agent';draw();scrollTo(0,0)}
+function toast(t,u){undo=u||null;const e=$('#toast');e.innerHTML=`<span>${t}</span>${u?'<button data-a="undo">تراجع</button>':''}`;e.hidden=false;clearTimeout(timer);timer=setTimeout(()=>e.hidden=true,6000)}
+const act={say(v){ask(v)},
+ c(v){S.pick.c=+v;S.pick.s=null;S.pick.d=null},h(v){S.pick.h=+v;S.pick.s=null;S.pick.d=null},
+ d(v){S.pick.d=v;S.pick.s=null},s(v){S.pick.s=+v},
+ ok(){const p=S.pick,name=$('#pname').value.trim();if(!name){toast('اكتب اسم المريض أولاً');$('#pname').focus();return}
+  if(p.s===null||!free(p.h,p.c,p.d,p.s)){toast('هذا الوقت لم يعد متاحاً، اختر وقتاً آخر');return}
+  const mv=S.mine.find(x=>x.id===S.move);
+  if(mv){Object.assign(mv,p);S.done=mv.id}else{const m={id:S.n++,...p,name};S.mine.push(m);S.done=m.id}
+  S.move=null;S.pick={...p,s:null};scrollTo(0,0)},
+ again(){S.done=S.move=null;go('book')},nomove(){S.move=null;go('visits')},
+ see(v){const m=S.mine.find(x=>x.id===+v);S.b={h:m.h,d:m.d,c:-1};S.done=null;go('board');setTimeout(()=>$('.row.mine')?.scrollIntoView({block:'center'}),80)},
+ move(v){const m=S.mine.find(x=>x.id===+v);S.move=m.id;S.done=null;S.pick={c:m.c,h:m.h,d:m.d,s:null};go('book')},
+ cancel(v){const i=S.mine.findIndex(x=>x.id===+v),[m]=S.mine.splice(i,1);if(S.move===m.id)S.move=null;toast('أُلغي الموعد وأصبح وقته متاحاً',()=>S.mine.push(m))},
+ undo(){undo?.();undo=null;$('#toast').hidden=true},
+ reset(){fresh();$('#toast').hidden=true;A=start();go('agent')}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){act[b.dataset.a](b.dataset.v);draw()}});
+document.addEventListener('submit',e=>{e.preventDefault();const i=$('#say'),t=i.value.trim();if(t){i.value='';ask(t)}});
+document.addEventListener('input',e=>{if(e.target.id==='pname'&&!S.move){S.name=e.target.value;save()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.k)S.st[t.dataset.k]=+t.value;else if(t.id==='bh')S.b.h=+t.value;else if(t.id==='bd')S.b.d=t.value;else if(t.id==='bc')S.b.c=+t.value;else return;draw()});
+addEventListener('hashchange',route);
+load();route();
+}
+</script>
+</body>
+</html>
